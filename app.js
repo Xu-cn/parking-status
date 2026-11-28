@@ -11,8 +11,8 @@ const T = {
   zh: {
     title: "停车守护", sub: "巴黎 Handi 免费停车票 · 自动续期", kExp: "票到期（巴黎时间）", kLeft: "剩余", refresh: "立即检查", notifOn: "开启推送通知",
     histTitle: "最近记录", infoTitle: "说明", tokTitle: "令牌（只需一次）", tokNote: "本页面是公开页面，不含任何数据。数据在私有仓库，需要你的令牌读取；令牌只保存在这台设备的浏览器里。",
-    tokSteps: ["打开 github.com/settings/personal-access-tokens/new", "Repository access：Only select → parking-robot", "Permissions：Actions = Read and write，Contents = Read-only", "生成后复制，粘贴到下面"],
-    save: "保存", del: "删除令牌", empty: "暂无记录", locale: "zh-CN",
+    tokSteps: ["Repository access：Only select repositories → parking-robot（必须手动选）", "确认：Actions = Read and write，Contents = Read-only", "生成后复制，粘贴到下面"],
+    openApp: "打开 PayByPhone App", tokLink: "点这里：自动填好令牌设置页", scTipT: "iPhone 想直接打开 App：在「快捷指令」里新建一个只有「打开 App → PayByPhone」的快捷指令，命名为 PayByPhone，然后点下面的按钮启用。", scOn: "我已创建快捷指令（启用）", scOff: "停用快捷指令", save: "保存", del: "删除令牌", empty: "暂无记录", locale: "zh-CN",
     info: ["周一至周六 9:00–20:00 收费，周日和 20:00 后免费。", "Handi 票只到当天 20:00。到期后机器人 20 秒内续票；周六晚不续，周一早上再取。", "同一车牌已有票时无法再拿第二张，所以只能到期后续。", "票名「Handi - toutes zones」，应全巴黎适用（未逐区实测）。", "倒计时用手机时钟，请设为自动。「立即检查」约 1 分钟。"],
     pillBadErr: "机器人出错", pillBad: "没有有效停车票", pillFree: "免费时段", pillWait: "等待续期", pillOld: "数据较旧", pillOk: "已覆盖", pillNone: "无数据", pillLogin: "未登录",
     headErr: "机器人上次运行失败", headBad: "现在没有停车票", headFree: "当前无票，不需要", headWait: "票有效，机器人在等待续期", headOk: "停车票有效", headNone: "还没有状态数据", headCant: "无法读取数据", headDel: "令牌已删除",
@@ -30,8 +30,8 @@ const T = {
   fr: {
     title: "Veille parking", sub: "Ticket Handi gratuit à Paris · renouvellement auto", kExp: "Fin du ticket (heure de Paris)", kLeft: "Reste", refresh: "Vérifier maintenant", notifOn: "Activer les notifications",
     histTitle: "Historique", infoTitle: "Infos", tokTitle: "Jeton (une seule fois)", tokNote: "Cette page est publique et ne contient aucune donnée. Les données sont dans le dépôt privé, lues avec ton jeton, gardé uniquement dans le navigateur de cet appareil.",
-    tokSteps: ["Ouvre github.com/settings/personal-access-tokens/new", "Repository access : Only select → parking-robot", "Permissions : Actions = Read and write, Contents = Read-only", "Génère, copie, colle ci-dessous"],
-    save: "Enregistrer", del: "Supprimer le jeton", empty: "Aucun historique", locale: "fr-FR",
+    tokSteps: ["Repository access : Only select repositories → parking-robot (à choisir à la main)", "Vérifie : Actions = Read and write, Contents = Read-only", "Génère, copie, colle ci-dessous"],
+    openApp: "Ouvrir l'appli PayByPhone", tokLink: "Ouvrir la page du jeton (déjà pré-remplie)", scTipT: "iPhone, pour ouvrir l'appli directement : dans « Raccourcis », crée un raccourci avec la seule action « Ouvrir l'app → PayByPhone », nomme-le PayByPhone, puis active-le ci-dessous.", scOn: "J'ai créé le raccourci (activer)", scOff: "Désactiver le raccourci", save: "Enregistrer", del: "Supprimer le jeton", empty: "Aucun historique", locale: "fr-FR",
     info: ["Payant du lundi au samedi, 9h-20h. Gratuit le dimanche et après 20h.", "Le ticket Handi s'arrête à 20h le jour même. Le robot en reprend un dans les 20 s ; pas de renouvellement le samedi soir, reprise le lundi matin.", "Impossible de prendre un 2e ticket tant que le premier est actif : on renouvelle après l'expiration.", "Tarif « Handi - toutes zones », censé valoir dans tout Paris (non vérifié zone par zone).", "Le compte à rebours suit l'horloge du téléphone (réglage automatique). « Vérifier » prend environ 1 minute."],
     pillBadErr: "Erreur du robot", pillBad: "Aucun ticket valide", pillFree: "Période gratuite", pillWait: "Renouvellement", pillOld: "Données anciennes", pillOk: "Couvert", pillNone: "Pas de données", pillLogin: "Non connecté",
     headErr: "Le dernier passage du robot a échoué", headBad: "Aucun ticket en ce moment", headFree: "Pas de ticket, pas nécessaire", headWait: "Ticket valide, le robot attend l'expiration", headOk: "Ticket valide", headNone: "Pas encore de données", headCant: "Lecture impossible", headDel: "Jeton supprimé",
@@ -59,9 +59,12 @@ function applyLang() {
   $("tokSteps").replaceChildren(...t.tokSteps.map(x => { const li = document.createElement("li"); li.textContent = x; return li; }));
   document.querySelectorAll(".flag").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   if (store.get("notif")) $("notif").textContent = t.notifRe;
+  $("scTip").textContent = isIOS ? t.scTipT : ""; $("scBtn").hidden = !isIOS; $("scBtn").textContent = store.get("sc") ? t.scOff : t.scOn;
   if (status) render(); else if (lastErr) showErr(lastErr);
 }
 let lastErr = null;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(navigator.userAgent);
 // ---------- GitHub ----------
 async function gh(path, opts = {}) {
   const t = store.get("tok");
@@ -190,6 +193,13 @@ async function enableNotif() {
 $("tokenForm").addEventListener("submit", e => { e.preventDefault(); const v = $("token").value.trim(); if (!v) return; store.set("tok", v); $("token").value = ""; $("tokenMsg").textContent = tr().saved; $("setup").open = false; refreshView(); });
 $("clearToken").addEventListener("click", () => { store.del("tok"); $("tokenMsg").textContent = tr().deleted; status = null; setHero("info", tr().pillLogin, tr().headDel, tr().detDel); });
 $("refresh").addEventListener("click", doRefresh);
+// Ouvrir l'appli PayByPhone (et pas le site) : Android par package, iPhone par raccourci ou App Store ; ailleurs le site web.
+const PLAY = "https://play.google.com/store/apps/details?id=com.paybyphone", APPSTORE = "https://apps.apple.com/FR/app/id448474183";
+$("openPbp").addEventListener("click", e => {
+  if (isAndroid) { e.preventDefault(); location.href = "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.paybyphone;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end"; }
+  else if (isIOS) { e.preventDefault(); location.href = store.get("sc") ? "shortcuts://run-shortcut?name=PayByPhone" : APPSTORE; }
+});
+$("scBtn").addEventListener("click", () => { if (store.get("sc")) store.del("sc"); else store.set("sc", "1"); applyLang(); });
 $("notif").addEventListener("click", enableNotif);
 document.querySelectorAll(".flag").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; store.set("lang", lang); applyLang(); }));
 $("setup").open = !store.get("tok");
