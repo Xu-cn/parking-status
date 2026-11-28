@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#12302b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="停车守护">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>停车守护</title>
+</head>
+<body>
+<main>
+  <header>
+    <h1>停车守护</h1>
+    <p id="sub">巴黎 Handi 免费停车票 · 自动续期</p>
+  </header>
+
+  <section id="hero" class="hero state-unknown" aria-live="polite">
+    <p class="pill" id="pill">读取中…</p>
+    <p class="big" id="headline">—</p>
+    <p class="line" id="detail">需要先在页面底部填写令牌，才能读取数据。</p>
+  </section>
+
+  <section class="facts">
+    <div><span class="k">票到期（巴黎时间）</span><span class="v" id="exp">—</span><span class="s" id="expLocal"></span></div>
+    <div><span class="k">剩余</span><span class="v" id="left">—</span></div>
+    <div><span class="k">PayByPhone 确认于</span><span class="v" id="checked">—</span><span class="s" id="checkedAgo"></span></div>
+  </section>
+
+  <section class="actions">
+    <button id="refresh" class="primary" type="button">立即检查</button>
+    <a id="openPbp" class="btn" href="https://m.paybyphone.com/" target="_blank" rel="noopener">打开 PayByPhone</a>
+  </section>
+  <p id="refreshMsg" class="msg" aria-live="polite"></p>
+  <p class="links"><a href="https://m.paybyphone.com/" target="_blank" rel="noopener">网页版</a> · <a href="https://apps.apple.com/FR/app/id448474183" target="_blank" rel="noopener">App Store</a> · <a href="https://play.google.com/store/apps/details?id=com.paybyphone" target="_blank" rel="noopener">Google Play</a></p>
+
+  <section>
+    <h2>推送通知</h2>
+    <p class="note" id="notifNote">出现问题时（机器人失败，或需要停车票的时段没有票），手机会收到提醒。</p>
+    <button id="notif" type="button">开启通知</button>
+    <p id="notifMsg" class="msg" aria-live="polite"></p>
+  </section>
+
+  <section>
+    <h2>最近记录</h2>
+    <ul id="history" class="history"><li class="empty">暂无记录</li></ul>
+  </section>
+
+  <section>
+    <h2>规则与计划</h2>
+    <details open><summary>收费时间</summary>
+      <p>周一至周六 9:00–20:00 收费，周日免费，晚上 20:00 后免费。8 月照常收费。法定节假日通常免费，但机器人仍按收费日处理（多拿一张免费票，没有坏处）。</p></details>
+    <details><summary>Handi 票为什么到 20:00</summary>
+      <p>PayByPhone 的 Handi 票最长只到当天收费时段结束（20:00），不是 24 小时。同一块车牌已有票时，PayByPhone 不允许再拿第二张，所以只能在到期之后续。</p></details>
+    <details><summary>机器人什么时候运行</summary>
+      <p>周一至周五：票在 20:00 到期，机器人提前约 17 分钟开始等待，到期后 20 秒内续一张。周六：早上取票，晚上不续（周日免费）。周一早上巴黎时间 6:30–8:30 之间取票。10–15 点和 17–23 点每小时额外检查一次。每次失败都会推送通知。</p></details>
+    <details><summary>其他区域能用吗</summary>
+      <p>票名为「Handi - toutes zones」，PayByPhone 在 75019、75008、75013、75007 的说明里都写着 Handi 票可在标准区号使用，巴黎市政府也说明是全巴黎适用。我没有逐区实测，所以是「很可能」而不是「保证」。</p></details>
+    <details><summary>数据可靠性</summary>
+      <p>票的到期时间是 PayByPhone 返回的绝对时间，倒计时用你手机的时钟计算，请保持手机时间为自动。「立即检查」会让机器人登录 PayByPhone 重新读取，约需 1 分钟。</p></details>
+  </section>
+
+  <section>
+    <h2>设置与安全</h2>
+    <p class="note">本页面是公开的静态页面，<b>不含任何数据</b>（没有车牌、没有时间）。数据存放在私有仓库，需要你的令牌才能读取；令牌只保存在这台设备的浏览器里，不会发给任何其他网站。</p>
+    <details><summary>怎么生成令牌（只需一次）</summary>
+      <ol>
+        <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a></li>
+        <li>Repository access 选 <b>Only select repositories</b>，只选 <b>parking-robot</b></li>
+        <li>Permissions：<b>Actions → Read and write</b>，<b>Contents → Read-only</b></li>
+        <li>生成后复制，粘贴到下面</li>
+      </ol></details>
+    <form id="tokenForm" autocomplete="off">
+      <label for="token">令牌</label>
+      <input id="token" type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…">
+      <div class="row"><button id="saveToken" type="submit">保存</button><button id="clearToken" type="button" class="ghost">删除令牌</button></div>
+    </form>
+    <p id="tokenMsg" class="msg" aria-live="polite"></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
