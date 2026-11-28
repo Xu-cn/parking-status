@@ -115,16 +115,21 @@ function render() {
   renderHistory();
 }
 function renderHistory() {
-  const t = tr(), ul = $("history"), h = (status ? status.history || [] : []).slice().reverse().slice(0, 5);
+  const t = tr(), ul = $("history"), h = (status ? status.history || [] : []).slice().reverse().slice(0, 10);
   ul.replaceChildren();
   if (!h.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = t.empty; ul.append(li); return; }
   for (const e of h) {
-    const li = document.createElement("li"), l = document.createElement("span"), d = document.createElement("span");
+    const li = document.createElement("li"), l = document.createElement("span"), d = document.createElement("span"), row = document.createElement("div");
     const err = e.result === "error", ren = /renewed/.test(e.result || "");
     l.textContent = err ? t.hFail((e.error || "").split("\n")[0].slice(0, 60)) : ren ? t.hOk : t.hChecked;
     l.className = err ? "badtxt" : ren ? "good" : "";
     d.className = "t"; d.textContent = fmtParis(new Date(e.t), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    li.append(l, d); ul.append(li);
+    row.className = "row"; row.append(l, d);
+    if (e.logs && e.logs.length) {
+      const det = document.createElement("details"), sum = document.createElement("summary"), pre = document.createElement("pre");
+      sum.append(row); pre.textContent = e.logs.join("\n"); det.append(sum, pre); li.append(det);
+    } else li.append(row);
+    ul.append(li);
   }
 }
 setInterval(() => status && render(), 1000);
@@ -198,7 +203,7 @@ $("refresh").addEventListener("click", doRefresh);
 const PLAY = "https://play.google.com/store/apps/details?id=com.paybyphone", APPSTORE = "https://apps.apple.com/FR/app/id448474183";
 $("openPbp").addEventListener("click", e => {
   if (isAndroid) { e.preventDefault(); location.href = "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.paybyphone;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end"; }
-  else if (isIOS) { e.preventDefault(); location.href = "paybyphone://"; setTimeout(() => { if (!document.hidden) location.href = APPSTORE; }, 1500); }
+  else if (isIOS) { e.preventDefault(); location.href = APPSTORE; }
 });
 $("scBtn").addEventListener("click", () => { store.set("sc", "1"); renderSc(); });
 $("notif").addEventListener("click", enableNotif);

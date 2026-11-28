@@ -85,3 +85,12 @@ input { font: inherit; min-height: 46px; padding: 0 12px; border-radius: 10px; b
 .state-line.off { color: var(--bad); }
 .sc { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .9rem; color: var(--muted); }
 [hidden] { display: none !important; }
+
+.history li { display: block; }
+.history .row { display: flex; justify-content: space-between; gap: 10px; }
+.history details { background: none; border: 0; padding: 0; margin: 0; }
+.history summary { cursor: pointer; list-style: none; }
+.history summary::-webkit-details-marker { display: none; }
+.history summary .row::after { content: "▾"; color: var(--muted); }
+.history details[open] summary .row::after { content: "▴"; }
+.history pre { margin: 8px 0 0; font-size: .72rem; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
