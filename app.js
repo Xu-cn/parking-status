@@ -168,7 +168,7 @@ async function doRefresh() {
   b.disabled = false;
 }
 
-function renderSc() { const t = tr(), on = isIOS && !store.get("sc"); $("scBox").hidden = !on; $("scTip").textContent = t.scTipT; $("scBtn").textContent = t.scOn; }
+function renderSc() { const t = tr(), on = false; $("scBox").hidden = !on; $("scTip").textContent = t.scTipT; $("scBtn").textContent = t.scOn; }
 function renderNotif() {
   const t = tr(), p = ("Notification" in window) ? Notification.permission : "unsupported", yes = p === "granted" && store.get("notif"), no = p === "denied";
   $("notifState").hidden = !(yes || no); $("notifState").textContent = yes ? t.notifYes : no ? t.notifNo : ""; $("notifState").className = "state-line " + (yes ? "on" : "off");
@@ -198,8 +198,7 @@ $("refresh").addEventListener("click", doRefresh);
 const PLAY = "https://play.google.com/store/apps/details?id=com.paybyphone", APPSTORE = "https://apps.apple.com/FR/app/id448474183";
 $("openPbp").addEventListener("click", e => {
   if (isAndroid) { e.preventDefault(); location.href = "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.paybyphone;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end"; }
-  else if (isIOS && store.get("sc")) { e.preventDefault(); location.href = "shortcuts://run-shortcut?name=PayByPhone"; }
-  else if (isIOS) { e.preventDefault(); location.href = APPSTORE; }
+  else if (isIOS) { e.preventDefault(); location.href = "paybyphone://"; setTimeout(() => { if (!document.hidden) location.href = APPSTORE; }, 1500); }
 });
 $("scBtn").addEventListener("click", () => { store.set("sc", "1"); renderSc(); });
 $("notif").addEventListener("click", enableNotif);
