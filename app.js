@@ -116,6 +116,9 @@ function render() {
 }
 function renderHistory() {
   const t = tr(), ul = $("history"), h = (status ? status.history || [] : []).slice().reverse().slice(0, 10);
+  const sig = lang + "|" + h.map(e => e.t).join(",");
+  if (ul.dataset.sig === sig) return;   // rien de neuf : on ne touche pas à la liste (sinon elle se referme)
+  ul.dataset.sig = sig;
   ul.replaceChildren();
   if (!h.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = t.empty; ul.append(li); return; }
   for (const e of h) {
