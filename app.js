@@ -103,7 +103,7 @@ function render() {
   $("exp").textContent = exp ? fmtParis(exp, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : t.none;
   $("left").textContent = exp > now ? dur(exp - now) : "—";
   $("checked").textContent = chk ? t.checkedAt(hm(chk), ago(now - chk)) : "";
-  const valid = exp > now, expected = ticketExpected(now), stale = chk && now - chk > 3 * 3600e3;
+  const valid = exp > now, expected = ticketExpected(now), stale = chk && now - chk > 26 * 3600e3;
   const skew = status.updatedAt && new Date(status.updatedAt).getTime() > now + 120e3;
   if (status.state === "error") setHero("bad", t.pillBadErr, t.headErr, t.detErr((status.error || "").split("\n")[0]));
   else if (!valid && expected) setHero("bad", t.pillBad, t.headBad, t.detBad);
