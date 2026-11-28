@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <title>停车守护</title>
 </head>
 <body>
@@ -48,8 +48,10 @@
     <a id="openPbp" class="btn" href="https://m.paybyphone.com/" target="_blank" rel="noopener" data-i18n="openApp"></a>
   </section>
   <p id="refreshMsg" class="msg" aria-live="polite"></p>
+  <div id="scBox" class="sc" hidden><p id="scTip"></p><button id="scBtn" type="button" class="ghost"></button></div>
 
-  <section>
+  <section id="notifBox">
+    <p id="notifState" class="state-line" hidden></p>
     <button id="notif" type="button" data-i18n="notifOn"></button>
     <p id="notifMsg" class="msg" aria-live="polite"></p>
   </section>
@@ -59,26 +61,18 @@
     <ul id="history" class="history"></ul>
   </section>
 
-  <details>
-    <summary data-i18n="infoTitle"></summary>
-    <ul class="info" id="info"></ul>
-    <p class="note" id="scTip"></p>
-    <button id="scBtn" type="button" class="ghost"></button>
-    <p class="links"><a href="https://m.paybyphone.com/" target="_blank" rel="noopener">PayByPhone web</a> · <a href="https://apps.apple.com/FR/app/id448474183" target="_blank" rel="noopener">App Store</a> · <a href="https://play.google.com/store/apps/details?id=com.paybyphone" target="_blank" rel="noopener">Google Play</a></p>
-  </details>
 
-  <details id="setup">
+  <details id="setup" hidden open>
     <summary data-i18n="tokTitle"></summary>
-    <p class="note" data-i18n="tokNote"></p>
-    <p class="note"><a id="tokLink" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=parking-status&amp;description=Page+statut+stationnement&amp;target_name=Xu-cn&amp;expires_in=365&amp;actions=write&amp;contents=read" data-i18n="tokLink"></a></p>
+        <p class="note"><a id="tokLink" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=parking-status&amp;description=Page+statut+stationnement&amp;target_name=Xu-cn&amp;expires_in=365&amp;actions=write&amp;contents=read" data-i18n="tokLink"></a></p>
     <ol class="note" id="tokSteps"></ol>
     <form id="tokenForm" autocomplete="off">
       <input id="token" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…" aria-label="token">
-      <div class="row"><button type="submit" data-i18n="save"></button><button id="clearToken" type="button" class="ghost" data-i18n="del"></button></div>
+      <div class="row"><button type="submit" data-i18n="save"></button></div>
     </form>
     <p id="tokenMsg" class="msg" aria-live="polite"></p>
   </details>
 </main>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

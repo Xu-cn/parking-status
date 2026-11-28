@@ -79,3 +79,9 @@ label { font-size: .85rem; color: var(--muted); }
 input { font: inherit; min-height: 46px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 100%; }
 .row { display: flex; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+.state-line { font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.state-line.on { color: var(--ok); }
+.state-line.off { color: var(--bad); }
+.sc { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .9rem; color: var(--muted); }
+[hidden] { display: none !important; }
