@@ -17,72 +17,64 @@
 <body>
 <main>
   <header>
-    <h1>停车守护</h1>
-    <p id="sub">巴黎 Handi 免费停车票 · 自动续期</p>
+    <div>
+      <h1 data-i18n="title">停车守护</h1>
+      <p id="sub"></p>
+    </div>
+    <div class="flags" role="group" aria-label="Langue / 语言">
+      <button type="button" class="flag" data-lang="zh" aria-label="中文" title="中文">
+        <svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#de2910"/><polygon fill="#ffde00" points="5,2.2 6.2,5.6 9.7,5.7 6.9,7.8 7.9,11.2 5,9.2 2.1,11.2 3.1,7.8 0.3,5.7 3.8,5.6"/></svg>
+      </button>
+      <button type="button" class="flag" data-lang="fr" aria-label="Français" title="Français">
+        <svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ef4135"/></svg>
+      </button>
+    </div>
   </header>
 
-  <section id="hero" class="hero state-unknown" aria-live="polite">
-    <p class="pill" id="pill">读取中…</p>
-    <p class="big" id="headline">—</p>
-    <p class="line" id="detail">需要先在页面底部填写令牌，才能读取数据。</p>
+  <section id="hero" class="hero state-info" aria-live="polite">
+    <p class="pill" id="pill"></p>
+    <p class="big" id="headline"></p>
+    <p class="line" id="detail"></p>
   </section>
 
   <section class="facts">
-    <div><span class="k">票到期（巴黎时间）</span><span class="v" id="exp">—</span><span class="s" id="expLocal"></span></div>
-    <div><span class="k">剩余</span><span class="v" id="left">—</span></div>
-    <div><span class="k">PayByPhone 确认于</span><span class="v" id="checked">—</span><span class="s" id="checkedAgo"></span></div>
+    <div><span class="k" data-i18n="kExp"></span><span class="v" id="exp">—</span></div>
+    <div><span class="k" data-i18n="kLeft"></span><span class="v" id="left">—</span></div>
   </section>
+  <p class="line" id="checked"></p>
 
   <section class="actions">
-    <button id="refresh" class="primary" type="button">立即检查</button>
-    <a id="openPbp" class="btn" href="https://m.paybyphone.com/" target="_blank" rel="noopener">打开 PayByPhone</a>
+    <button id="refresh" class="primary" type="button" data-i18n="refresh"></button>
+    <a id="openPbp" class="btn" href="https://m.paybyphone.com/" target="_blank" rel="noopener">PayByPhone</a>
   </section>
   <p id="refreshMsg" class="msg" aria-live="polite"></p>
-  <p class="links"><a href="https://m.paybyphone.com/" target="_blank" rel="noopener">网页版</a> · <a href="https://apps.apple.com/FR/app/id448474183" target="_blank" rel="noopener">App Store</a> · <a href="https://play.google.com/store/apps/details?id=com.paybyphone" target="_blank" rel="noopener">Google Play</a></p>
 
   <section>
-    <h2>推送通知</h2>
-    <p class="note" id="notifNote">出现问题时（机器人失败，或需要停车票的时段没有票），手机会收到提醒。</p>
-    <button id="notif" type="button">开启通知</button>
+    <button id="notif" type="button" data-i18n="notifOn"></button>
     <p id="notifMsg" class="msg" aria-live="polite"></p>
   </section>
 
   <section>
-    <h2>最近记录</h2>
-    <ul id="history" class="history"><li class="empty">暂无记录</li></ul>
+    <h2 data-i18n="histTitle"></h2>
+    <ul id="history" class="history"></ul>
   </section>
 
-  <section>
-    <h2>规则与计划</h2>
-    <details open><summary>收费时间</summary>
-      <p>周一至周六 9:00–20:00 收费，周日免费，晚上 20:00 后免费。8 月照常收费。法定节假日通常免费，但机器人仍按收费日处理（多拿一张免费票，没有坏处）。</p></details>
-    <details><summary>Handi 票为什么到 20:00</summary>
-      <p>PayByPhone 的 Handi 票最长只到当天收费时段结束（20:00），不是 24 小时。同一块车牌已有票时，PayByPhone 不允许再拿第二张，所以只能在到期之后续。</p></details>
-    <details><summary>机器人什么时候运行</summary>
-      <p>周一至周五：票在 20:00 到期，机器人提前约 17 分钟开始等待，到期后 20 秒内续一张。周六：早上取票，晚上不续（周日免费）。周一早上巴黎时间 6:30–8:30 之间取票。10–15 点和 17–23 点每小时额外检查一次。每次失败都会推送通知。</p></details>
-    <details><summary>其他区域能用吗</summary>
-      <p>票名为「Handi - toutes zones」，PayByPhone 在巴黎各区号的说明里都写着 Handi 票可在标准区号使用，巴黎市政府也说明是全巴黎适用。我没有逐区实测，所以是「很可能」而不是「保证」。</p></details>
-    <details><summary>数据可靠性</summary>
-      <p>票的到期时间是 PayByPhone 返回的绝对时间，倒计时用你手机的时钟计算，请保持手机时间为自动。「立即检查」会让机器人登录 PayByPhone 重新读取，约需 1 分钟。</p></details>
-  </section>
+  <details>
+    <summary data-i18n="infoTitle"></summary>
+    <ul class="info" id="info"></ul>
+    <p class="links"><a href="https://m.paybyphone.com/" target="_blank" rel="noopener">PayByPhone web</a> · <a href="https://apps.apple.com/FR/app/id448474183" target="_blank" rel="noopener">App Store</a> · <a href="https://play.google.com/store/apps/details?id=com.paybyphone" target="_blank" rel="noopener">Google Play</a></p>
+  </details>
 
-  <section>
-    <h2>设置与安全</h2>
-    <p class="note">本页面是公开的静态页面，<b>不含任何数据</b>（没有车牌、没有时间）。数据存放在私有仓库，需要你的令牌才能读取；令牌只保存在这台设备的浏览器里，不会发给任何其他网站。</p>
-    <details><summary>怎么生成令牌（只需一次）</summary>
-      <ol>
-        <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a></li>
-        <li>Repository access 选 <b>Only select repositories</b>，只选 <b>parking-robot</b></li>
-        <li>Permissions：<b>Actions → Read and write</b>，<b>Contents → Read-only</b></li>
-        <li>生成后复制，粘贴到下面</li>
-      </ol></details>
+  <details id="setup">
+    <summary data-i18n="tokTitle"></summary>
+    <p class="note" data-i18n="tokNote"></p>
+    <ol class="note" id="tokSteps"></ol>
     <form id="tokenForm" autocomplete="off">
-      <label for="token">令牌</label>
-      <input id="token" type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…">
-      <div class="row"><button id="saveToken" type="submit">保存</button><button id="clearToken" type="button" class="ghost">删除令牌</button></div>
+      <input id="token" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…" aria-label="token">
+      <div class="row"><button type="submit" data-i18n="save"></button><button id="clearToken" type="button" class="ghost" data-i18n="del"></button></div>
     </form>
     <p id="tokenMsg" class="msg" aria-live="polite"></p>
-  </section>
+  </details>
 </main>
 <script src="app.js"></script>
 </body>

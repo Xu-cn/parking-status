@@ -6,6 +6,62 @@ const $ = id => document.getElementById(id);
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
 let status = null, loadedAt = 0;
 
+// ---------- langues ----------
+const T = {
+  zh: {
+    title: "停车守护", sub: "巴黎 Handi 免费停车票 · 自动续期", kExp: "票到期（巴黎时间）", kLeft: "剩余", refresh: "立即检查", notifOn: "开启推送通知",
+    histTitle: "最近记录", infoTitle: "说明", tokTitle: "令牌（只需一次）", tokNote: "本页面是公开页面，不含任何数据。数据在私有仓库，需要你的令牌读取；令牌只保存在这台设备的浏览器里。",
+    tokSteps: ["打开 github.com/settings/personal-access-tokens/new", "Repository access：Only select → parking-robot", "Permissions：Actions = Read and write，Contents = Read-only", "生成后复制，粘贴到下面"],
+    save: "保存", del: "删除令牌", empty: "暂无记录", locale: "zh-CN",
+    info: ["周一至周六 9:00–20:00 收费，周日和 20:00 后免费。", "Handi 票只到当天 20:00。到期后机器人 20 秒内续票；周六晚不续，周一早上再取。", "同一车牌已有票时无法再拿第二张，所以只能到期后续。", "票名「Handi - toutes zones」，应全巴黎适用（未逐区实测）。", "倒计时用手机时钟，请设为自动。「立即检查」约 1 分钟。"],
+    pillBadErr: "机器人出错", pillBad: "没有有效停车票", pillFree: "免费时段", pillWait: "等待续期", pillOld: "数据较旧", pillOk: "已覆盖", pillNone: "无数据", pillLogin: "未登录",
+    headErr: "机器人上次运行失败", headBad: "现在没有停车票", headFree: "当前无票，不需要", headWait: "票有效，机器人在等待续期", headOk: "停车票有效", headNone: "还没有状态数据", headCant: "无法读取数据", headDel: "令牌已删除",
+    detErr: m => m + " 请打开 PayByPhone 检查是否有停车票。", detBad: "这个时段需要有票。请立刻打开 PayByPhone 手动取一张（Handi - toutes zones）。", detFree: "周日、20:00 后或周六晚是免费时段，下一个收费日早上自动取票。",
+    detWait: t => "将在 " + t + "（巴黎）续一张。", headOld: a => "票有效，但数据已 " + a, detOld: "点「立即检查」让机器人重新确认。", detOk: "到期后机器人会在 20 秒内续票。", detNone: "点「立即检查」读取一次。", detDel: "重新填写令牌才能读取。",
+    noToken: "请先填写令牌。", badToken: "令牌无效或已过期，请重新生成。", readFail: m => "读取失败：" + m, skew: "（手机时钟可能不准，请设为自动。）",
+    checkedAt: (t, a) => "PayByPhone 确认于 " + t + "（" + a + "）", none: "无票",
+    now: "刚刚", min: n => n + " 分钟前", hr: n => n + " 小时前", dh: h => h + "小时 ", dm: m => m + "分 ", ds: s => s + "秒",
+    hOk: "已续票", hChecked: "检查正常", hFail: m => "失败：" + m,
+    started: "已发出，约 1 分钟…", queued: "排队中（机器人可能在等待续期）…", reading: "正在读取 PayByPhone…", startFail: c => "无法启动（HTTP " + c + "）", noRun: "没有找到这次检查，请稍后再试", tooLong: "超过 8 分钟未完成，请稍后再点",
+    doneOk: t => "已确认，更新于 " + t + "（巴黎）", doneFail: c => "检查失败（" + c + "），请打开 PayByPhone 确认。",
+    iosAdd: "iPhone 需先点 Safari「分享」→「添加到主屏幕」，再从图标打开本页。", noPush: "这个浏览器不支持推送。", denied: "通知权限被拒绝，请在系统设置里允许。", regFail: c => "注册失败（HTTP " + c + "）",
+    pushSent: "已提交，约 1 分钟内会收到测试通知。收到才算开启成功。", notifRe: "重新注册通知 / 测试", saved: "已保存。", deleted: "已删除。"
+  },
+  fr: {
+    title: "Veille parking", sub: "Ticket Handi gratuit à Paris · renouvellement auto", kExp: "Fin du ticket (heure de Paris)", kLeft: "Reste", refresh: "Vérifier maintenant", notifOn: "Activer les notifications",
+    histTitle: "Historique", infoTitle: "Infos", tokTitle: "Jeton (une seule fois)", tokNote: "Cette page est publique et ne contient aucune donnée. Les données sont dans le dépôt privé, lues avec ton jeton, gardé uniquement dans le navigateur de cet appareil.",
+    tokSteps: ["Ouvre github.com/settings/personal-access-tokens/new", "Repository access : Only select → parking-robot", "Permissions : Actions = Read and write, Contents = Read-only", "Génère, copie, colle ci-dessous"],
+    save: "Enregistrer", del: "Supprimer le jeton", empty: "Aucun historique", locale: "fr-FR",
+    info: ["Payant du lundi au samedi, 9h-20h. Gratuit le dimanche et après 20h.", "Le ticket Handi s'arrête à 20h le jour même. Le robot en reprend un dans les 20 s ; pas de renouvellement le samedi soir, reprise le lundi matin.", "Impossible de prendre un 2e ticket tant que le premier est actif : on renouvelle après l'expiration.", "Tarif « Handi - toutes zones », censé valoir dans tout Paris (non vérifié zone par zone).", "Le compte à rebours suit l'horloge du téléphone (réglage automatique). « Vérifier » prend environ 1 minute."],
+    pillBadErr: "Erreur du robot", pillBad: "Aucun ticket valide", pillFree: "Période gratuite", pillWait: "Renouvellement", pillOld: "Données anciennes", pillOk: "Couvert", pillNone: "Pas de données", pillLogin: "Non connecté",
+    headErr: "Le dernier passage du robot a échoué", headBad: "Aucun ticket en ce moment", headFree: "Pas de ticket, pas nécessaire", headWait: "Ticket valide, le robot attend l'expiration", headOk: "Ticket valide", headNone: "Pas encore de données", headCant: "Lecture impossible", headDel: "Jeton supprimé",
+    detErr: m => m + " Ouvre PayByPhone pour vérifier le ticket.", detBad: "Un ticket est nécessaire maintenant. Ouvre PayByPhone et prends-en un (Handi - toutes zones).", detFree: "Dimanche, après 20h ou samedi soir : gratuit. Le prochain ticket est pris automatiquement le prochain jour payant.",
+    detWait: t => "Renouvellement à " + t + " (Paris).", headOld: a => "Ticket valide, mais données de " + a, detOld: "Appuie sur « Vérifier maintenant » pour reconfirmer.", detOk: "Après l'expiration, le robot renouvelle en 20 s.", detNone: "Appuie sur « Vérifier maintenant » pour lire une première fois.", detDel: "Ressaisis le jeton pour lire les données.",
+    noToken: "Saisis d'abord le jeton.", badToken: "Jeton invalide ou expiré, génères-en un nouveau.", readFail: m => "Lecture impossible : " + m, skew: " (L'horloge du téléphone semble décalée, mets-la en automatique.)",
+    checkedAt: (t, a) => "PayByPhone confirmé à " + t + " (" + a + ")", none: "Aucun",
+    now: "à l'instant", min: n => "il y a " + n + " min", hr: n => "il y a " + n + " h", dh: h => h + " h ", dm: m => m + " min ", ds: s => s + " s",
+    hOk: "Ticket renouvelé", hChecked: "Vérification OK", hFail: m => "Échec : " + m,
+    started: "Envoyé, environ 1 minute…", queued: "En attente (le robot attend peut-être l'expiration)…", reading: "Lecture de PayByPhone…", startFail: c => "Démarrage impossible (HTTP " + c + ")", noRun: "Vérification introuvable, réessaie plus tard", tooLong: "Plus de 8 minutes, réessaie plus tard",
+    doneOk: t => "Confirmé, mis à jour à " + t + " (Paris)", doneFail: c => "Échec (" + c + "), vérifie dans PayByPhone.",
+    iosAdd: "Sur iPhone : Safari « Partager » → « Sur l'écran d'accueil », puis ouvre la page depuis l'icône.", noPush: "Ce navigateur ne gère pas les notifications.", denied: "Notifications refusées, autorise-les dans les réglages.", regFail: c => "Inscription impossible (HTTP " + c + ")",
+    pushSent: "Envoyé : une notification de test arrive dans ~1 minute. Tant qu'elle n'est pas reçue, ce n'est pas activé.", notifRe: "Réinscrire / tester", saved: "Enregistré.", deleted: "Supprimé."
+  }
+};
+let lang = store.get("lang") || ((navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "zh");
+const tr = () => T[lang];
+function applyLang() {
+  const t = tr();
+  document.documentElement.lang = t.locale;
+  document.title = t.title;
+  document.querySelectorAll("[data-i18n]").forEach(e => { e.textContent = t[e.dataset.i18n]; });
+  $("sub").textContent = (status && status.plates && status.plates[0] ? status.plates[0].plate + " · " : "") + t.sub;
+  $("info").replaceChildren(...t.info.map(x => { const li = document.createElement("li"); li.textContent = x; return li; }));
+  $("tokSteps").replaceChildren(...t.tokSteps.map(x => { const li = document.createElement("li"); li.textContent = x; return li; }));
+  document.querySelectorAll(".flag").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  if (store.get("notif")) $("notif").textContent = t.notifRe;
+  if (status) render(); else if (lastErr) showErr(lastErr);
+}
+let lastErr = null;
 // ---------- GitHub ----------
 async function gh(path, opts = {}) {
   const t = store.get("tok");
@@ -15,7 +71,6 @@ async function gh(path, opts = {}) {
   return r;
 }
 const dispatch = (wf, inputs) => gh(`/repos/${OWNER}/${REPO}/actions/workflows/${wf}/dispatches`, { method: "POST", body: JSON.stringify({ ref: "main", inputs }) });
-
 async function loadStatus() {
   const r = await gh(`/repos/${OWNER}/${REPO}/contents/status.json?ref=status`, { headers: { Accept: "application/vnd.github.raw+json" } });
   if (r.status === 404) return null;
@@ -25,18 +80,16 @@ async function loadStatus() {
 }
 
 // ---------- heure de Paris ----------
-const fmtParis = (d, o) => new Intl.DateTimeFormat("zh-CN", { timeZone: "Europe/Paris", hour12: false, ...o }).format(d);
-const fmtFull = d => fmtParis(d, { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-const fmtLocal = d => new Intl.DateTimeFormat("zh-CN", { hour12: false, month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(d);
-const sameZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Paris";
+const fmtParis = (d, o) => new Intl.DateTimeFormat(tr().locale, { timeZone: "Europe/Paris", hour12: false, ...o }).format(d);
+const hm = d => fmtParis(d, { hour: "2-digit", minute: "2-digit" });
 function parisParts(ms) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Paris", weekday: "short", hour: "numeric", hour12: false }).formatToParts(ms).map(x => [x.type, x.value]));
   return { dow: { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 }[p.weekday], h: +p.hour % 24 };
 }
-// Quand une voiture doit avoir un ticket : lun-sam 9h-20h (heures payantes) + soirée 17h-23h du lundi au vendredi (demande de l'utilisateur).
+// Quand un ticket est nécessaire : lun-sam 9h-20h (payant) + soirée 17h-23h lun-ven (demande de l'utilisateur).
 function ticketExpected(ms) { const { dow, h } = parisParts(ms); return (dow <= 6 && h >= 9 && h < 20) || (dow <= 5 && h >= 17 && h < 23); }
-const dur = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + "小时 " : "") + (h || m ? m + "分 " : "") + x + "秒"; };
-const ago = ms => ms < 90e3 ? "刚刚" : ms < 3600e3 ? Math.round(ms / 60e3) + " 分钟前" : (ms / 3600e3).toFixed(1) + " 小时前";
+function dur(ms) { const t = tr(), s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? t.dh(h) : "") + (h || m ? t.dm(m) : "") + t.ds(s % 60); }
+function ago(ms) { const t = tr(); return ms < 90e3 ? t.now : ms < 3600e3 ? t.min(Math.round(ms / 60e3)) : t.hr((ms / 3600e3).toFixed(1)); }
 
 // ---------- affichage ----------
 function setHero(cls, pill, big, line) {
@@ -44,106 +97,102 @@ function setHero(cls, pill, big, line) {
   document.body.classList.toggle("alert", cls === "bad");
 }
 function render() {
-  if (!status) { return; }
-  const now = Date.now(), p = (status.plates || [])[0] || {};
+  if (!status) return;
+  const t = tr(), now = Date.now(), p = (status.plates || [])[0] || {};
   const exp = p.expireTime ? new Date(p.expireTime).getTime() : 0, chk = status.checkedAt ? new Date(status.checkedAt).getTime() : 0;
-  $("sub").textContent = (p.plate ? p.plate + " · " : "") + "巴黎 Handi 免费停车票 · 自动续期";
-  $("exp").textContent = exp ? fmtFull(exp) : "无票";
-  $("expLocal").textContent = exp && !sameZone() ? "你的时区：" + fmtLocal(exp) : "";
+  $("sub").textContent = (p.plate ? p.plate + " · " : "") + t.sub;
+  $("exp").textContent = exp ? fmtParis(exp, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : t.none;
   $("left").textContent = exp > now ? dur(exp - now) : "—";
-  $("checked").textContent = chk ? fmtParis(chk, { hour: "2-digit", minute: "2-digit" }) : "—";
-  $("checkedAgo").textContent = chk ? ago(now - chk) : "";
+  $("checked").textContent = chk ? t.checkedAt(hm(chk), ago(now - chk)) : "";
   const valid = exp > now, expected = ticketExpected(now), stale = chk && now - chk > 3 * 3600e3;
   const skew = status.updatedAt && new Date(status.updatedAt).getTime() > now + 120e3;
-  if (status.state === "error") setHero("bad", "机器人出错", "机器人上次运行失败", (status.error || "").split("\n")[0] + " ；请打开 PayByPhone 检查是否有停车票。");
-  else if (!valid && expected) setHero("bad", "没有有效停车票", "现在没有停车票", "这个时段需要有票。请立刻打开 PayByPhone 手动取一张（Handi - toutes zones）。");
-  else if (!valid) setHero("info", "免费时段", "当前无票，不需要", "周日、20:00 后或周六晚属于免费时段。下一张票会在下一个收费日早上自动取。");
-  else if (status.state === "waiting" && status.renewAt) setHero("info", "等待续期", "票有效，机器人在等待续期", "将在 " + fmtParis(new Date(status.renewAt), { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + "（巴黎）续一张。");
-  else if (stale) setHero("warn", "数据较旧", "票到期前有效，但数据已 " + ago(now - chk), "点「立即检查」让机器人重新确认。");
-  else setHero("ok", "已覆盖", "停车票有效", "到期后机器人会在 20 秒内续票。");
-  $("detail").textContent += skew ? "（注意：你手机的时钟可能比实际快，请设为自动。）" : "";
+  if (status.state === "error") setHero("bad", t.pillBadErr, t.headErr, t.detErr((status.error || "").split("\n")[0]));
+  else if (!valid && expected) setHero("bad", t.pillBad, t.headBad, t.detBad);
+  else if (!valid) setHero("info", t.pillFree, t.headFree, t.detFree);
+  else if (status.state === "waiting" && status.renewAt) setHero("info", t.pillWait, t.headWait, t.detWait(fmtParis(new Date(status.renewAt), { hour: "2-digit", minute: "2-digit", second: "2-digit" })));
+  else if (stale) setHero("warn", t.pillOld, t.headOld(ago(now - chk)), t.detOld);
+  else setHero("ok", t.pillOk, t.headOk, t.detOk);
+  if (skew) $("detail").textContent += t.skew;
   renderHistory();
 }
 function renderHistory() {
-  const ul = $("history"), h = (status.history || []).slice().reverse().slice(0, 12);
+  const t = tr(), ul = $("history"), h = (status ? status.history || [] : []).slice().reverse().slice(0, 5);
   ul.replaceChildren();
-  if (!h.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "暂无记录"; ul.append(li); return; }
+  if (!h.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = t.empty; ul.append(li); return; }
   for (const e of h) {
-    const li = document.createElement("li"), l = document.createElement("span"), t = document.createElement("span");
+    const li = document.createElement("li"), l = document.createElement("span"), d = document.createElement("span");
     const err = e.result === "error", ren = /renewed/.test(e.result || "");
-    l.textContent = err ? "失败：" + (e.error || "").split("\n")[0].slice(0, 70) : ren ? "已续票" : "检查正常";
+    l.textContent = err ? t.hFail((e.error || "").split("\n")[0].slice(0, 60)) : ren ? t.hOk : t.hChecked;
     l.className = err ? "badtxt" : ren ? "good" : "";
-    t.className = "t"; t.textContent = fmtParis(new Date(e.t), { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
-    li.append(l, t); ul.append(li);
+    d.className = "t"; d.textContent = fmtParis(new Date(e.t), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    li.append(l, d); ul.append(li);
   }
 }
 setInterval(() => status && render(), 1000);
 
 async function refreshView() {
   try {
-    status = await loadStatus();
-    if (!status) setHero("warn", "无数据", "还没有状态数据", "点「立即检查」让机器人读取一次。"); else render();
-  } catch (e) { showErr(e); }
+    lastErr = null; status = await loadStatus();
+    if (!status) { const t = tr(); setHero("warn", t.pillNone, t.headNone, t.detNone); } else render();
+  } catch (e) { lastErr = e; showErr(e); }
 }
 function showErr(e) {
-  const m = e.message === "NO_TOKEN" ? "请先在页面底部填写令牌。" : e.message === "BAD_TOKEN" ? "令牌无效或已过期，请重新生成。" : "读取失败：" + e.message;
-  setHero("warn", "无法读取", "读取数据失败", m);
+  const t = tr(), m = e.message === "NO_TOKEN" ? t.noToken : e.message === "BAD_TOKEN" ? t.badToken : t.readFail(e.message);
+  setHero("warn", t.pillLogin, t.headCant, m);
 }
 
-// ---------- 立即检查 ----------
-async function latestRunId() {
-  const r = await gh(`/repos/${OWNER}/${REPO}/actions/workflows/parking.yml/runs?event=workflow_dispatch&per_page=5`);
-  return ((await r.json()).workflow_runs || []).reduce((m, x) => Math.max(m, x.id), 0);
-}
+// ---------- vérifier maintenant ----------
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const runsPath = `/repos/${OWNER}/${REPO}/actions/workflows/parking.yml/runs?event=workflow_dispatch&per_page=5`;
 async function doRefresh() {
-  const b = $("refresh"), msg = $("refreshMsg"); b.disabled = true;
+  const t = tr(), b = $("refresh"), msg = $("refreshMsg"); b.disabled = true;
   try {
-    const before = await latestRunId();
+    const before = ((await (await gh(runsPath)).json()).workflow_runs || []).reduce((m, x) => Math.max(m, x.id), 0);
     const d = await dispatch("parking.yml", { mode: "status" });
-    if (!d.ok) throw new Error("无法启动检查（HTTP " + d.status + "）");
-    msg.textContent = "已发出，正在启动…（约 1 分钟）";
+    if (!d.ok) throw new Error(t.startFail(d.status));
+    msg.textContent = t.started;
     let run = null;
-    for (let i = 0; i < 24 && !run; i++) { await sleep(5000); const r = await (await gh(`/repos/${OWNER}/${REPO}/actions/workflows/parking.yml/runs?event=workflow_dispatch&per_page=5`)).json(); run = (r.workflow_runs || []).find(x => x.id > before) || null; }
-    if (!run) throw new Error("没有找到这次检查，请稍后再试");
+    for (let i = 0; i < 24 && !run; i++) { await sleep(5000); run = ((await (await gh(runsPath)).json()).workflow_runs || []).find(x => x.id > before) || null; }
+    if (!run) throw new Error(t.noRun);
     const t0 = Date.now();
     while (Date.now() - t0 < 8 * 60e3) {
       run = await (await gh(`/repos/${OWNER}/${REPO}/actions/runs/${run.id}`)).json();
       if (run.status === "completed") break;
-      msg.textContent = run.status === "queued" ? "排队中（机器人可能正在等待续期，稍等）…" : "正在登录 PayByPhone 读取…";
+      msg.textContent = run.status === "queued" ? tr().queued : tr().reading;
       await sleep(5000);
     }
-    if (run.status !== "completed") throw new Error("超过 8 分钟仍未完成，请稍后再点");
+    if (run.status !== "completed") throw new Error(tr().tooLong);
     await refreshView();
-    msg.textContent = run.conclusion === "success" ? "已确认，数据更新于 " + fmtParis(new Date(), { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + "（巴黎）" : "检查失败（" + run.conclusion + "），请打开 PayByPhone 手动确认。";
-  } catch (e) { msg.textContent = e.message === "BAD_TOKEN" || e.message === "NO_TOKEN" ? "请先填写有效令牌。" : e.message; }
+    msg.textContent = run.conclusion === "success" ? tr().doneOk(fmtParis(new Date(), { hour: "2-digit", minute: "2-digit", second: "2-digit" })) : tr().doneFail(run.conclusion);
+  } catch (e) { msg.textContent = e.message === "BAD_TOKEN" ? tr().badToken : e.message === "NO_TOKEN" ? tr().noToken : e.message; }
   b.disabled = false;
 }
 
-// ---------- 通知 ----------
+// ---------- notifications ----------
 const b64 = s => Uint8Array.from(atob((s + "=".repeat((4 - s.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 async function enableNotif() {
   const msg = $("notifMsg"), b = $("notif"); b.disabled = true;
   try {
-    const ios = /iPhone|iPad/.test(navigator.userAgent);
-    if (ios && !navigator.standalone) throw new Error("iPhone 需要先点 Safari 的「分享」→「添加到主屏幕」，再从主屏幕图标打开本页，然后再点这里。");
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) throw new Error("这个浏览器不支持推送通知。");
+    if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone) throw new Error(tr().iosAdd);
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) throw new Error(tr().noPush);
     const reg = await navigator.serviceWorker.register("sw.js");
-    if ((await Notification.requestPermission()) !== "granted") throw new Error("通知权限被拒绝，请在系统设置里允许。");
+    if ((await Notification.requestPermission()) !== "granted") throw new Error(tr().denied);
     const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID_PUBLIC) });
     const d = await dispatch("subscribe.yml", { sub: JSON.stringify(sub), test: "true" });
-    if (!d.ok) throw new Error("注册失败（HTTP " + d.status + "）");
-    store.set("notif", "1");
-    msg.textContent = "已提交，约 1 分钟内会收到一条测试通知。收到了才算开启成功。";
-  } catch (e) { msg.textContent = e.message === "NO_TOKEN" ? "请先填写令牌。" : e.message; }
+    if (!d.ok) throw new Error(tr().regFail(d.status));
+    store.set("notif", "1"); b.textContent = tr().notifRe;
+    msg.textContent = tr().pushSent;
+  } catch (e) { msg.textContent = e.message === "NO_TOKEN" ? tr().noToken : e.message; }
   b.disabled = false;
 }
 
-// ---------- 令牌 ----------
-$("tokenForm").addEventListener("submit", e => { e.preventDefault(); const v = $("token").value.trim(); if (!v) return; store.set("tok", v); $("token").value = ""; $("tokenMsg").textContent = "已保存在本设备。"; refreshView(); });
-$("clearToken").addEventListener("click", () => { store.del("tok"); $("tokenMsg").textContent = "已删除。"; status = null; setHero("unknown", "未登录", "令牌已删除", "需要重新填写令牌才能读取数据。"); });
+// ---------- jeton et langue ----------
+$("tokenForm").addEventListener("submit", e => { e.preventDefault(); const v = $("token").value.trim(); if (!v) return; store.set("tok", v); $("token").value = ""; $("tokenMsg").textContent = tr().saved; $("setup").open = false; refreshView(); });
+$("clearToken").addEventListener("click", () => { store.del("tok"); $("tokenMsg").textContent = tr().deleted; status = null; setHero("info", tr().pillLogin, tr().headDel, tr().detDel); });
 $("refresh").addEventListener("click", doRefresh);
 $("notif").addEventListener("click", enableNotif);
-if (store.get("notif")) $("notif").textContent = "重新注册通知 / 发送测试";
+document.querySelectorAll(".flag").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; store.set("lang", lang); applyLang(); }));
+$("setup").open = !store.get("tok");
+applyLang();
 refreshView();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - loadedAt > 60e3) refreshView(); });
